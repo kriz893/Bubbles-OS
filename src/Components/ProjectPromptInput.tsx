@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { buildProjectAction } from '@/app/actions/buildProject';
+import { buildProjectAction } from '@/actions/buildProject';
 
 const BUILD_STEPS = [
   'Analyzing prompt instructions...',

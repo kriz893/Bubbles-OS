@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { rollbackProjectVersion } from '@/app/actions/versions';
+import { rollbackProjectVersion } from '@/actions/versions';
 
 interface VersionItem {
   id: string;
