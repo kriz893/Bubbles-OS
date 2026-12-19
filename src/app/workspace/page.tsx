@@ -54,13 +54,17 @@ export default async function WorkspacePage() {
   const projects: WorkspaceProject[] = (dbUser?.projects as WorkspaceProject[] | undefined) || [];
   const subscriptionBypassed = isDevSubscriptionBypassed();
 
+  const subscriptionStatus =
+    dbUser && 'subscriptionStatus' in dbUser && typeof dbUser.subscriptionStatus === 'string'
+      ? dbUser.subscriptionStatus
+      : 'Pilot Trial (14 days)';
+
   const userDataForModal = {
     email: dbUser?.email || 'User',
     clerkId: userId || (isDbFallbackEnabled ? DEV_FALLBACK_USER.id : ''),
     projectCount: projects.length,
-    subscriptionStatus: dbUser?.subscriptionStatus || 'Pilot Trial (14 days)',
+    subscriptionStatus,
   };
-
   return (
     <div className="min-h-screen bg-zinc-950 text-white p-8">
       <div className="max-w-6xl mx-auto space-y-8">

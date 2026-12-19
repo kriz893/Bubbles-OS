@@ -37,7 +37,7 @@ export async function createProject(formData: FormData) {
     data: {
       projectName,
       pitchProposal: description || null,
-      files: {}, // Required Json field in your schema
+      files: JSON.stringify({}),
       userId: dbUser.id,
     },
   });

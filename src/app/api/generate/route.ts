@@ -161,12 +161,17 @@ ${existingCode ? `EXISTING CODE TO MODIFY:\n${existingCode}` : ''}
     }
 
     // Save project payload into Supabase PostgreSQL via auto-synced Prisma instance
+    const serializedFiles =
+      typeof parsedData.files === 'string'
+        ? parsedData.files
+        : JSON.stringify(parsedData.files ?? {});
+
     const savedProject = await db.project.create({
       data: {
         projectName: parsedData.projectName || 'untitled-project',
         pitchProposal: parsedData.pitchProposal || null,
         deployUrl: deployUrl,
-        files: parsedData.files,
+        files: serializedFiles,
         userId: userId || null,
         organizationId: organizationId || null,
       },

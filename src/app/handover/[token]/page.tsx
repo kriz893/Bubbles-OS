@@ -76,10 +76,10 @@ export default async function ClientHandoverPage({ params, searchParams }: Props
 
   if (latestVersion) {
     try {
-      const fileContent = await fs.readFile(latestVersion.storagePath, 'utf-8');
-      projectData = JSON.parse(fileContent);
+      const rawSnapshot = latestVersion.filesSnapshot || latestVersion.files;
+      projectData = rawSnapshot ? JSON.parse(rawSnapshot) : null;
     } catch (err) {
-      console.error('Failed to read build file:', err);
+      console.error('Failed to parse build payload:', err);
     }
   }
 
