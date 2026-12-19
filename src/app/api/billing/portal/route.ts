@@ -3,7 +3,13 @@ import Stripe from 'stripe';
 import { prisma } from '@/lib/prisma';
 import { AuthError, requireDbUser } from '@/lib/auth-guard';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+function getStripe() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error('Missing STRIPE_SECRET_KEY');
+  }
+  return new Stripe(key);
+}
 
 export async function POST(req: Request) {
   try {
@@ -20,6 +26,7 @@ export async function POST(req: Request) {
       );
     }
 
+    const stripe = getStripe();
     const origin = new URL(req.url).origin;
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: user.stripeCustomerId,
