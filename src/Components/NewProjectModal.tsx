@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { createProject } from '../app/actions/projects';
+import { createProject } from '../actions/projects';
 
 export default function NewProjectModal({
   isOpen,

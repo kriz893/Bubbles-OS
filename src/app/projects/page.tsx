@@ -5,6 +5,14 @@ import { redirect } from 'next/navigation';
 
 export const revalidate = 0; // Ensures live data on every load
 
+interface ProjectItem {
+  id: string;
+  projectName: string;
+  pitchProposal: string | null;
+  createdAt: Date | string;
+  deployUrl: string | null;
+}
+
 export default async function ProjectsPage() {
   const { userId } = await auth();
 
@@ -13,7 +21,7 @@ export default async function ProjectsPage() {
   }
 
   // Query projects matching your schema's 'Project' model and userId field
-  const projects = await db.project.findMany({
+  const projects: ProjectItem[] = await db.project.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
   });
@@ -40,7 +48,7 @@ export default async function ProjectsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project) => (
+            {projects.map((project: ProjectItem) => (
               <div
                 key={project.id}
                 className="p-6 rounded-xl border border-slate-800 bg-slate-900 hover:border-indigo-500/50 transition flex flex-col justify-between"

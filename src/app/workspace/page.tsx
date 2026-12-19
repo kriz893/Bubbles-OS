@@ -11,6 +11,12 @@ import SandboxCard from '@/Components/SandboxCard';
 import VaultTestSection from '@/Components/VaultTestSection';
 import { BackToParentButton } from '@/Components/BackToParentButton';
 
+interface WorkspaceProject {
+  id: string;
+  projectName: string | null;
+  pitchProposal: string | null;
+}
+
 export default async function WorkspacePage() {
   let userId: string | null = null;
 
@@ -45,7 +51,7 @@ export default async function WorkspacePage() {
         })
       : null;
 
-  const projects = dbUser?.projects || [];
+  const projects: WorkspaceProject[] = (dbUser?.projects as WorkspaceProject[] | undefined) || [];
   const subscriptionBypassed = isDevSubscriptionBypassed();
 
   const userDataForModal = {
@@ -110,7 +116,7 @@ export default async function WorkspacePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {projects.map((proj) => (
+              {projects.map((proj: WorkspaceProject) => (
                 <Link
                   key={proj.id}
                   href={`/workspace/${proj.id}`}

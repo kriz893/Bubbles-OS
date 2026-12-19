@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { addProjectComment } from '@/app/actions/comments';
+import { addProjectComment } from '@/actions/comments';
 
 interface Comment {
   id: string;

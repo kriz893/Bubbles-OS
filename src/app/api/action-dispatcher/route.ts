@@ -242,7 +242,9 @@ export async function POST(req: Request) {
               { status: 402 }
             );
           }
-          remainingTrialActions = gate.remainingActions;
+          if ('remainingActions' in gate && typeof gate.remainingActions === 'number') {
+            remainingTrialActions = gate.remainingActions;
+          }
         }
 
         const safeCurrentFiles = sanitizeCurrentFiles(currentFiles);

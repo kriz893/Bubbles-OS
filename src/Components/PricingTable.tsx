@@ -1,6 +1,6 @@
 'use client';
 
-import { createCheckoutSession } from '@/app/actions/stripe';
+import { createCheckoutSession } from '@/actions/stripe';
 
 const PLANS = [
   {
