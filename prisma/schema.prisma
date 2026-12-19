@@ -1,0 +1,164 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Agency {
+  id           String    @id @default(cuid())
+  name         String
+  logoUrl      String?   // Custom agency logo image URL
+  brandColor   String?   // Custom primary hex color code (e.g. "#6366f1")
+  supportEmail String?   // Agency contact email for client inquiries
+  projects     Project[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model User {
+  id                     String            @id @default(cuid())
+  clerkId                String?           @unique // Stores Clerk session ID (e.g. user_2N...)
+  email                  String            @unique
+  name                   String?
+  imageUrl               String?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+  organizationId         String?
+  organization           Organization?     @relation(fields: [organizationId], references: [id])
+  projects               Project[]
+  cloudVaultAssets       CloudVaultAsset[]
+
+  // Stripe Billing & Free Trial Fields
+  stripeCustomerId       String?           @unique
+  stripeSubscriptionId   String?           @unique
+  stripePriceId          String?
+  subscriptionStatus     String?           @default("trialing") // "trialing" | "active" | "past_due" | "expired"
+  stripeCurrentPeriodEnd DateTime?
+  trialEndsAt            DateTime?         // Set to now + 14 days on account creation
+  hadTrial               Boolean           @default(false)
+  trialActionsUsed       Int               @default(0)
+  trialActionLimit       Int               @default(100)
+
+  @@index([organizationId])
+}
+
+model Organization {
+  id        String    @id @default(cuid())
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  users     User[]
+  projects  Project[]
+}
+
+model Project {
+  id               String           @id @default(cuid())
+  projectName      String
+  pitchProposal    String?          @db.Text
+  deployUrl        String?
+  files            String?          @default("{}") @db.Text
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  userId           String?
+  user             User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  organizationId   String?
+  organization     Organization?    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  // Agency White-Label Branding Relation
+  agencyId         String?
+  agency           Agency?          @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+
+  cloudVaultAssets CloudVaultAsset[]
+
+  // Agency Versioning, Secure Handover & Feedback Relations
+  versions         ProjectVersion[]
+  shares           ClientShare[]
+  comments         ProjectComment[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([organizationId, updatedAt(sort: Desc)])
+  @@index([agencyId])
+}
+
+model ProjectVersion {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  files         String   @default("{}") @db.Text // Serialized JSON state for this snapshot version
+  filesSnapshot String   @default("{}") @db.Text // Added alias matching files to fix build action mismatch
+  shaChecksum   String   // SHA-256 integrity hash for enterprise security verification
+  commitMessage String?  // Optional commit message for version history logs
+  createdAt     DateTime @default(now())
+
+  @@index([projectId, versionNumber(sort: Desc)])
+  @@index([projectId, createdAt(sort: Desc)])
+}
+
+model ClientShare {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  token     String    @unique // Secure random token for zero-friction client handover links
+  pinCode   String?   // Optional hashed or plain PIN for extra security
+  expiresAt DateTime?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  @@index([projectId, isActive])
+}
+
+model ProjectComment {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versionNumber Int      // The build version the comment was left on
+  authorName    String   // Client or reviewer name
+  content       String   @db.Text
+  xCoordinate   Float?   // Optional % X position if clicking on a visual canvas
+  yCoordinate   Float?   // Optional % Y position if clicking on a visual canvas
+  isResolved    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([projectId, createdAt(sort: Desc)])
+}
+
+model CloudVaultAsset {
+  id        String   @id @default(cuid())
+  projectId String?
+  userId    String?
+  assetKey  String   @unique // e.g., logos/brand-logo.png or .env.production
+  fileUrl   String   // S3 or Cloudflare R2 public/signed URL
+  fileType  String   // e.g., 'image/png', 'env', 'config'
+  fileSize  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([projectId, updatedAt(sort: Desc)])
+}
+
+model WaitlistEntry {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String?
+  agencyName      String?
+  websiteUrl      String?
+  teamSize        String?  // e.g. "1-5", "6-20", "20+"
+  needsWhiteLabel Boolean  @default(false) // Tracks white-label demand from warm outreach
+  status          String   @default("PENDING") // "PENDING" | "INVITED" | "ONBOARDED"
+  referralSource  String?  // e.g. "warm_outreach", "landing_page"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+}

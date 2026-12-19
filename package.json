@@ -1,0 +1,60 @@
+{
+  "name": "bubbles-ai",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Bubbles AI Desktop Application",
+  "author": "kriz893",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "dist": "electron-builder --win Portable",
+    "postinstall": "prisma skills sync || exit 0",
+    "contract:emit": "prisma contract emit",
+    "keep-alive": "node keep-alive.js"
+  },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1152.0",
+    "@babel/standalone": "^8.1.5",
+    "@clerk/nextjs": "^7.9.10",
+    "@google/genai": "^2.29.0",
+    "@google/generative-ai": "^0.24.1",
+    "@octokit/rest": "^22.0.1",
+    "@prisma/client": "5.22.0",
+    "@stripe/stripe-js": "^9.16.0",
+    "@supabase/supabase-js": "^2.112.4",
+    "axios": "^1.19.0",
+    "dotenv": "^17.4.2",
+    "framer-motion": "^13.0.0",
+    "lucide-react": "^1.47.0",
+    "next": "16.5.1",
+    "openai": "^7.1.0",
+    "prisma": "5.22.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "stripe": "^22.6.2",
+    "svix": "^2.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "optionalDependencies": {
+    "@next/swc-win32-x64-msvc": "^16.2.12"
+  }
+}

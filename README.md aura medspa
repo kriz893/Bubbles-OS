@@ -1,0 +1,18 @@
+ MedSpa Clinic - High-Converting Lead Gen & Booking Platform
+
+A high-performance, modern lead generation and online booking platform designed for aesthetic clinics and medical spas. Built with a focus on conversion rate optimization (CRO), fast load times, and seamless mobile scheduling.
+
+## 🚀 Key Features
+* **Interactive Booking Flow:** Streamlined appointment scheduling designed to maximize client conversion.
+* **Service Showcase:** Dynamic display of treatments, pricing, and specialized packages.
+* **Mobile-First UX:** Fully responsive design tailored for mobile browsing and fast booking.
+* **Lead Capture & CRM Integration:** Automated lead routing and contact form collection.
+
+## 🛠️ Tech Stack
+* **Frontend:** React, Next.js (App Router), TypeScript
+* **Styling:** Tailwind CSS, Framer Motion
+* **Deployment:** Vercel
+
+## 📌 Business Impact
+* Optimized landing page structure to reduce bounce rates.
+* Accelerated page load speeds to enhance ad campaign performance and organic reach.
