@@ -11,6 +11,8 @@ import SandboxCard from '@/Components/SandboxCard';
 import VaultTestSection from '@/Components/VaultTestSection';
 import { BackToParentButton } from '@/Components/BackToParentButton';
 
+export const dynamic = 'force-dynamic';
+
 interface WorkspaceProject {
   id: string;
   projectName: string | null;
@@ -18,14 +20,7 @@ interface WorkspaceProject {
 }
 
 export default async function WorkspacePage() {
-  let userId: string | null = null;
-
-  try {
-    const authData = await auth();
-    userId = authData.userId;
-  } catch (err) {
-    console.error('Clerk authentication service error:', err);
-  }
+  const { userId } = await auth();
 
   if (!isDbFallbackEnabled && !userId) {
     redirect('/sign-in');
