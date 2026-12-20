@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
+import Stripe from 'stripe';
 import { auth } from '@clerk/nextjs/server';
 import { db } from '@/lib/db';
-import { stripe } from '@/lib/stripe';
+
+function getStripe() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error('Missing STRIPE_SECRET_KEY');
+  }
+  return new Stripe(key);
+}
 
 export async function GET(req: NextRequest) {
   const { userId } = await auth();
-  const searchParams = req.nextUrl.searchParams;
-  const sessionId = searchParams.get('session_id');
+  const sessionId = req.nextUrl.searchParams.get('session_id');
 
   if (!userId) {
     return NextResponse.redirect(new URL('/sign-in', req.url));
@@ -14,14 +21,44 @@ export async function GET(req: NextRequest) {
 
   if (sessionId) {
     try {
-      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      const stripe = getStripe();
+      const session = await stripe.checkout.sessions.retrieve(sessionId, {
+        expand: ['subscription'],
+      });
 
-      if (session.payment_status === 'paid' && session.customer) {
+      const isCompletedCheckout = session.status === 'complete';
+      const isPaidOrTrial =
+        session.payment_status === 'paid' ||
+        session.payment_status === 'no_payment_required' ||
+        session.payment_status === 'unpaid';
+
+      const customerId =
+        typeof session.customer === 'string'
+          ? session.customer
+          : session.customer?.id;
+
+      const subscription =
+        session.subscription && typeof session.subscription !== 'string'
+          ? session.subscription
+          : null;
+
+      if (isCompletedCheckout && isPaidOrTrial && customerId) {
+        const subscriptionStatus = subscription?.status ?? 'active';
+        const firstItem = subscription?.items.data[0];
+        const priceId = firstItem?.price?.id ?? undefined;
+        const periodEndUnix = firstItem?.current_period_end;
+
         await db.user.update({
           where: { clerkId: userId },
           data: {
-            stripeCustomerId: session.customer as string,
-            // Update active subscription state/tier here
+            stripeCustomerId: customerId,
+            stripeSubscriptionId: subscription?.id ?? undefined,
+            stripePriceId: priceId,
+            subscriptionStatus,
+            stripeCurrentPeriodEnd: periodEndUnix
+              ? new Date(periodEndUnix * 1000)
+              : undefined,
+            hadTrial: subscriptionStatus === 'trialing' ? true : undefined,
           },
         });
       }
@@ -30,6 +67,5 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // Clean redirect to workspace without session_id in the URL
   return NextResponse.redirect(new URL('/workspace', req.url));
 }

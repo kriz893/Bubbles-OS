@@ -64,6 +64,13 @@ export async function createCheckoutSession(priceId: string) {
     metadata: {
       userId,
     },
+    subscription_data: {
+      metadata: {
+        userId,
+      },
+      // Give a 14-day free trial only if the user hasn't already had one
+      ...(!user.hadTrial ? { trial_period_days: 14 } : {}),
+    },
     // Routes through Lazy Sync Handler
     success_url: `${appUrl}/api/stripe/verify?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/pricing?canceled=true`,

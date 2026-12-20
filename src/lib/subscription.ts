@@ -13,11 +13,12 @@ export async function checkSubscription(): Promise<boolean> {
   }
 
   const user = await db.user.findUnique({
-    where: { id: userId },
+    where: { clerkId: userId },
     select: {
+      subscriptionStatus: true,
       stripeSubscriptionId: true,
       stripeCurrentPeriodEnd: true,
-      stripeCustomerId: true,
+      trialEndsAt: true,
       stripePriceId: true,
     },
   });
@@ -26,10 +27,21 @@ export async function checkSubscription(): Promise<boolean> {
     return false;
   }
 
-  const isValid =
-    Boolean(user.stripePriceId) &&
-    Boolean(user.stripeCurrentPeriodEnd) &&
-    user.stripeCurrentPeriodEnd!.getTime() + DAY_IN_MS > Date.now();
+  const status = user.subscriptionStatus;
+  const now = Date.now();
 
-  return isValid;
+  if (status === 'active') {
+    return (
+      Boolean(user.stripePriceId) &&
+      Boolean(user.stripeCurrentPeriodEnd) &&
+      user.stripeCurrentPeriodEnd!.getTime() + DAY_IN_MS > now
+    );
+  }
+
+  if (status === 'trialing') {
+    const trialEnd = user.trialEndsAt ?? user.stripeCurrentPeriodEnd;
+    return Boolean(trialEnd) && trialEnd!.getTime() + DAY_IN_MS > now;
+  }
+
+  return false;
 }

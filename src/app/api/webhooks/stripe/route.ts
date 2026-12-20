@@ -6,10 +6,16 @@ import Stripe from 'stripe';
 
 export const dynamic = 'force-dynamic';
 
+function getPeriodEnd(subscription: Stripe.Subscription): Date | null {
+  const itemPeriodEnd = subscription.items.data[0]?.current_period_end;
+  const legacyPeriodEnd = (subscription as unknown as { current_period_end?: number })
+    .current_period_end;
+  const unix = itemPeriodEnd ?? legacyPeriodEnd;
+  return unix ? new Date(unix * 1000) : null;
+}
+
 export async function POST(req: Request) {
   const body = await req.text();
-  
-  // 1. Next.js 15 requires awaiting headers()
   const headerList = await headers();
   const signature = headerList.get('stripe-signature') || '';
 
@@ -26,35 +32,56 @@ export async function POST(req: Request) {
     return new Response(`Webhook Error: ${errorMessage}`, { status: 400 });
   }
 
-  // 2. Handle completed checkout session
+  // 1. Handle completed checkout session (initial trial or paid signup)
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session;
 
     if (session.subscription) {
-      // Explicitly cast to Stripe.Subscription to ensure all sub-properties (current_period_end, items) are strictly typed
-      const subscription = (await stripe.subscriptions.retrieve(
+      const subscription = await stripe.subscriptions.retrieve(
         session.subscription as string
-      )) as Stripe.Subscription;
+      );
+      const clerkId = session.metadata?.userId;
 
-      const userId = session.metadata?.userId;
+      if (clerkId) {
+        const periodEnd = getPeriodEnd(subscription);
 
-      if (userId) {
         await db.user.update({
-          where: { id: userId },
+          where: { clerkId },
           data: {
             stripeCustomerId: session.customer as string,
             stripeSubscriptionId: subscription.id,
-            stripePriceId: subscription.items.data[0].price.id,
-            stripeCurrentPeriodEnd: new Date(
-  (subscription as any).current_period_end * 1000
-),
+            stripePriceId: subscription.items.data[0]?.price.id ?? null,
+            subscriptionStatus: subscription.status,
+            stripeCurrentPeriodEnd: periodEnd,
+            hadTrial: subscription.status === 'trialing' ? true : undefined,
+            trialEndsAt: subscription.trial_end
+              ? new Date(subscription.trial_end * 1000)
+              : undefined,
           },
         });
       }
     }
   }
 
-  // 3. Handle canceled subscription
+  // 2. Handle renewals, trial-to-active conversions, and status changes
+  if (event.type === 'customer.subscription.updated') {
+    const subscription = event.data.object as Stripe.Subscription;
+    const periodEnd = getPeriodEnd(subscription);
+
+    await db.user.updateMany({
+      where: { stripeSubscriptionId: subscription.id },
+      data: {
+        stripePriceId: subscription.items.data[0]?.price.id ?? null,
+        subscriptionStatus: subscription.status,
+        stripeCurrentPeriodEnd: periodEnd,
+        trialEndsAt: subscription.trial_end
+          ? new Date(subscription.trial_end * 1000)
+          : undefined,
+      },
+    });
+  }
+
+  // 3. Handle canceled / deleted subscription
   if (event.type === 'customer.subscription.deleted') {
     const subscription = event.data.object as Stripe.Subscription;
 
@@ -63,6 +90,7 @@ export async function POST(req: Request) {
       data: {
         stripeSubscriptionId: null,
         stripePriceId: null,
+        subscriptionStatus: 'expired',
         stripeCurrentPeriodEnd: null,
       },
     });
