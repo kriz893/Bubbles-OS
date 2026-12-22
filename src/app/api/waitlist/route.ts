@@ -24,15 +24,15 @@ function normalizeWebsiteUrl(raw: unknown): string | null {
   }
 }
 
-await notifyDiscordWaitlist({
-      email: entry.email,
-      name,
-      agencyName: entry.agencyName,
-      websiteUrl,
-      teamSize: entry.teamSize,
-      needsWhiteLabel: entry.needsWhiteLabel,
-      referralSource: entry.referralSource ?? referralSource,
-    });{
+async function notifyDiscordWaitlist(entry: {
+  email: string;
+  name: string | null;
+  agencyName: string | null;
+  websiteUrl: string | null;
+  teamSize: string | null;
+  needsWhiteLabel: boolean;
+  referralSource: string;
+}) {
   const webhookUrl = process.env.DISCORD_WAITLIST_WEBHOOK_URL;
   if (!webhookUrl) return;
 
@@ -66,7 +66,11 @@ await notifyDiscordWaitlist({
     });
 
     if (!res.ok) {
-      console.error('[Discord Waitlist Webhook Failed]:', res.status, await res.text().catch(() => ''));
+      console.error(
+        '[Discord Waitlist Webhook Failed]:',
+        res.status,
+        await res.text().catch(() => '')
+      );
     }
   } catch (err) {
     console.error('[Discord Waitlist Webhook Error]:', err);
@@ -165,7 +169,7 @@ export async function POST(req: Request) {
       websiteUrl,
       teamSize: entry.teamSize,
       needsWhiteLabel: entry.needsWhiteLabel,
-      referralSource: entry.referralSource,
+      referralSource: entry.referralSource ?? referralSource,
     });
 
     return NextResponse.json(
