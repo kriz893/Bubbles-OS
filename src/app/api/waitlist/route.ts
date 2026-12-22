@@ -24,6 +24,55 @@ function normalizeWebsiteUrl(raw: unknown): string | null {
   }
 }
 
+async function notifyDiscordWaitlist(entry: {
+  email: string;
+  name: string | null;
+  agencyName: string | null;
+  websiteUrl: string | null;
+  teamSize: string | null;
+  needsWhiteLabel: boolean;
+  referralSource: string;
+}) {
+  const webhookUrl = process.env.DISCORD_WAITLIST_WEBHOOK_URL;
+  if (!webhookUrl) return;
+
+  const fields = [
+    { name: 'Email', value: entry.email, inline: true },
+    { name: 'Name', value: entry.name || '—', inline: true },
+    { name: 'Agency', value: entry.agencyName || '—', inline: true },
+    { name: 'Team Size', value: entry.teamSize || '—', inline: true },
+    { name: 'White-Label', value: entry.needsWhiteLabel ? 'Yes' : 'No', inline: true },
+    { name: 'Source', value: entry.referralSource, inline: true },
+  ];
+
+  if (entry.websiteUrl) {
+    fields.push({ name: 'Website', value: entry.websiteUrl, inline: false });
+  }
+
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        embeds: [
+          {
+            title: 'New Bubbles OS Pilot Waitlist Signup',
+            color: 0x4f46e5,
+            fields,
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      console.error('[Discord Waitlist Webhook Failed]:', res.status, await res.text().catch(() => ''));
+    }
+  } catch (err) {
+    console.error('[Discord Waitlist Webhook Error]:', err);
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
@@ -107,6 +156,16 @@ export async function POST(req: Request) {
         referralSource: true,
         createdAt: true,
       },
+    });
+
+    await notifyDiscordWaitlist({
+      email: entry.email,
+      name,
+      agencyName: entry.agencyName,
+      websiteUrl,
+      teamSize: entry.teamSize,
+      needsWhiteLabel: entry.needsWhiteLabel,
+      referralSource: entry.referralSource,
     });
 
     return NextResponse.json(

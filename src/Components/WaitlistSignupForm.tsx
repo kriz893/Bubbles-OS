@@ -36,6 +36,8 @@ export function WaitlistSignupForm({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
 
+  const pilotInviteUrl = process.env.NEXT_PUBLIC_DISCORD_PILOT_INVITE_URL;
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
@@ -110,13 +112,26 @@ export function WaitlistSignupForm({
         <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400">
           {successMessage} Includes a 14-day free trial (no credit card required, up to 100 AI actions).
         </p>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="mt-4 inline-flex items-center justify-center rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-900"
-        >
-          Register another agency contact
-        </button>
+
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          {pilotInviteUrl && (
+            <a
+              href={pilotInviteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-indigo-500"
+            >
+              Join Bubbles OS Pilot Discord →
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center justify-center rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-900"
+          >
+            Register another agency contact
+          </button>
+        </div>
       </div>
     );
   }
