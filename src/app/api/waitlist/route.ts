@@ -24,15 +24,15 @@ function normalizeWebsiteUrl(raw: unknown): string | null {
   }
 }
 
-async function notifyDiscordWaitlist(entry: {
-  email: string;
-  name: string | null;
-  agencyName: string | null;
-  websiteUrl: string | null;
-  teamSize: string | null;
-  needsWhiteLabel: boolean;
-  referralSource: string;
-}) {
+await notifyDiscordWaitlist({
+      email: entry.email,
+      name,
+      agencyName: entry.agencyName,
+      websiteUrl,
+      teamSize: entry.teamSize,
+      needsWhiteLabel: entry.needsWhiteLabel,
+      referralSource: entry.referralSource ?? referralSource,
+    });{
   const webhookUrl = process.env.DISCORD_WAITLIST_WEBHOOK_URL;
   if (!webhookUrl) return;
 
