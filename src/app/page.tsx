@@ -147,8 +147,8 @@ export default function Home() {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        setGeneratedSite((prev) => prev ? { 
-          ...prev, 
+        setGeneratedSite((prev) => prev ? {
+          ...prev,
           githubUrl: data.repoUrl || prev.githubUrl,
           deployUrl: data.deployUrl
         } : null);
@@ -178,25 +178,25 @@ export default function Home() {
 
       if (selectedPathway === 'scraper') {
         endpoint = '/api/fetch-url';
-        payload = { 
-          url: clientInput, 
-          targetSelector, 
+        payload = {
+          url: clientInput,
+          targetSelector,
           elementText: selectedElementText || null,
-          existingCode: generatedSite?.files?.['index.html'] || null 
+          existingCode: generatedSite?.files?.['index.html'] || null
         };
       } else if (selectedPathway === 'github') {
         endpoint = '/api/github';
-        payload = { 
-          repoUrl: clientInput, 
-          targetSelector, 
-          elementText: selectedElementText || null 
+        payload = {
+          repoUrl: clientInput,
+          targetSelector,
+          elementText: selectedElementText || null
         };
       } else if (selectedPathway === 'cms') {
         endpoint = '/api/cms';
-        payload = { 
-          endpointUrl: clientInput, 
-          targetSelector, 
-          elementText: selectedElementText || null 
+        payload = {
+          endpointUrl: clientInput,
+          targetSelector,
+          elementText: selectedElementText || null
         };
       }
 
@@ -253,10 +253,10 @@ export default function Home() {
     setCurrentState('building');
 
     const isPatching = !!generatedSite?.files?.['index.html'];
-    const taskMsg = isPatching 
-      ? `Patching element ${targetSelector || 'section'} on current build...` 
+    const taskMsg = isPatching
+      ? `Patching element ${targetSelector || 'section'} on current build...`
       : 'Generating client application code...';
-      
+
     setActiveTask(taskMsg);
     speakText(taskMsg);
 
@@ -276,10 +276,10 @@ export default function Home() {
         setGeneratedSite(data);
         setCurrentState('speaking');
 
-        const doneMsg = isPatching 
-          ? 'Build updated! Triggering live build...' 
+        const doneMsg = isPatching
+          ? 'Build updated! Triggering live build...'
           : 'Generation complete! Triggering live build...';
-          
+
         setActiveTask(doneMsg);
         speakText(doneMsg);
 
@@ -291,7 +291,7 @@ export default function Home() {
         speakText(errMsg);
         alert(errMsg);
       }
-    } catch (err) {
+    } catch {
       alert('Failed to connect to generator endpoint.');
     } finally {
       setLoading(false);
@@ -343,7 +343,7 @@ export default function Home() {
 
   const handleFrameClick = () => {
     if (!feedbackMode) return;
-    
+
     const comment = window.prompt('📍 Pin Feedback: What change should Bubbles-AI make at this position?');
     if (comment) {
       const updated = [...pinnedComments, comment];
@@ -353,67 +353,99 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="min-h-dvh w-full max-w-full overflow-x-hidden bg-slate-950 text-slate-100 flex flex-col font-sans">
       {/* Header Bar */}
-      <header className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">🫧</span>
-          <h1 className="font-bold text-lg text-emerald-400">Bubbles-AI</h1>
-          <span className="text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded">
-            Client Engine Active
-          </span>
+      <header className="w-full px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/50 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xl shrink-0">🫧</span>
+            <h1 className="font-bold text-lg sm:text-xl text-emerald-400 whitespace-nowrap shrink-0">
+              Bubbles-AI
+            </h1>
+            <span className="text-[11px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-0.5 rounded whitespace-nowrap shrink-0">
+              Client Engine Active
+            </span>
+          </div>
+
+          {/* Navigation & Controls (mobile/tablet primary strip) */}
+          <nav className="flex flex-wrap items-center gap-2 xl:hidden">
+            <Link
+              href="/waitlist"
+              className="px-3 py-1.5 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/70 text-xs font-semibold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              📋 Waitlist
+            </Link>
+            <Link
+              href="/workspace"
+              prefetch={false}
+              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 text-xs font-semibold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              🚀 Workspace
+            </Link>
+            <Link
+              href="/dashboard"
+              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
+            >
+              📊 Dashboard
+            </Link>
+          </nav>
         </div>
 
-        {/* Visual Agent Orb */}
-        <Bubble state={currentState} activeTask={activeTask} />
+        {/* Visual Agent Orb — centered on mobile/tablet, inline on desktop */}
+        <div className="flex justify-center xl:justify-start shrink-0">
+          <div className="scale-90 sm:scale-95 xl:scale-100 origin-center">
+            <Bubble state={currentState} activeTask={activeTask} />
+          </div>
+        </div>
 
         {/* Navigation & Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
           <Link
             href="/waitlist"
-            className="px-3 py-1.5 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/70 text-xs font-semibold rounded transition flex items-center gap-1"
+            className="hidden xl:flex px-3 py-1.5 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-700/70 text-xs font-semibold rounded transition items-center gap-1 whitespace-nowrap shrink-0"
           >
             📋 Waitlist
           </Link>
 
           <Link
-            href="/workspace" prefetch={false}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 text-xs font-semibold rounded transition flex items-center gap-1"
+            href="/workspace"
+            prefetch={false}
+            className="hidden xl:flex px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 text-xs font-semibold rounded transition items-center gap-1 whitespace-nowrap shrink-0"
           >
             🚀 Workspace
           </Link>
 
           <Link
             href="/dashboard"
-            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold rounded transition flex items-center gap-1"
+            className="hidden xl:flex px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold rounded transition items-center gap-1 whitespace-nowrap shrink-0"
           >
             📊 Dashboard
           </Link>
 
           {generatedSite?.files?.['index.html'] && (
-            <div className="flex items-center gap-2 bg-slate-900 p-1 rounded-lg border border-slate-800">
-              <span className="text-xs text-slate-400 px-2">Theme:</span>
+            <div className="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800 max-w-full">
+              <span className="text-xs text-slate-400 px-2 whitespace-nowrap">Theme:</span>
               <button
                 onClick={() => applyTheme('default')}
-                className={`px-2 py-1 text-xs rounded ${activeTheme === 'default' ? 'bg-emerald-600 text-white' : 'text-slate-400'}`}
+                className={`px-2 py-1 text-xs rounded whitespace-nowrap ${activeTheme === 'default' ? 'bg-emerald-600 text-white' : 'text-slate-400'}`}
               >
                 Default
               </button>
               <button
                 onClick={() => applyTheme('dark')}
-                className={`px-2 py-1 text-xs rounded ${activeTheme === 'dark' ? 'bg-slate-800 text-white' : 'text-slate-400'}`}
+                className={`px-2 py-1 text-xs rounded whitespace-nowrap ${activeTheme === 'dark' ? 'bg-slate-800 text-white' : 'text-slate-400'}`}
               >
                 Midnight
               </button>
               <button
                 onClick={() => applyTheme('luxury')}
-                className={`px-2 py-1 text-xs rounded ${activeTheme === 'luxury' ? 'bg-amber-900 text-amber-200' : 'text-slate-400'}`}
+                className={`px-2 py-1 text-xs rounded whitespace-nowrap ${activeTheme === 'luxury' ? 'bg-amber-900 text-amber-200' : 'text-slate-400'}`}
               >
                 Luxury
               </button>
               <button
                 onClick={() => applyTheme('minimal')}
-                className={`px-2 py-1 text-xs rounded ${activeTheme === 'minimal' ? 'bg-zinc-200 text-zinc-900' : 'text-slate-400'}`}
+                className={`px-2 py-1 text-xs rounded whitespace-nowrap ${activeTheme === 'minimal' ? 'bg-zinc-200 text-zinc-900' : 'text-slate-400'}`}
               >
                 Minimal
               </button>
@@ -426,7 +458,7 @@ export default function Home() {
               href={generatedSite.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800 text-xs font-semibold rounded transition flex items-center gap-1"
+              className="px-3 py-1.5 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800 text-xs font-semibold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               🐙 GitHub Repo ↗
             </a>
@@ -436,7 +468,7 @@ export default function Home() {
           {generatedSite?.pitchProposal && (
             <button
               onClick={() => setShowPitchModal(true)}
-              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded transition flex items-center gap-1"
+              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               💼 Upwork Pitch Box
             </button>
@@ -448,7 +480,7 @@ export default function Home() {
               href={generatedSite.deployUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded transition flex items-center gap-1"
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
             >
               Open Live Site ↗
             </a>
@@ -457,7 +489,7 @@ export default function Home() {
           <button
             onClick={copyLink}
             disabled={!generatedSite?.deployUrl}
-            className={`px-3 py-1.5 rounded text-xs transition border ${
+            className={`px-3 py-1.5 rounded text-xs transition border whitespace-nowrap shrink-0 ${
               generatedSite?.deployUrl
                 ? 'bg-slate-900 hover:bg-slate-800 text-emerald-400 border-emerald-800 cursor-pointer'
                 : 'bg-slate-900 text-slate-600 border-slate-800 cursor-not-allowed'
@@ -469,23 +501,23 @@ export default function Home() {
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
+      <main className="flex-1 w-full min-w-0 flex flex-col lg:flex-row lg:overflow-hidden">
         {/* Left Side: Prompt & Controls */}
-        <div className="w-full md:w-1/3 border-r border-slate-800 p-5 flex flex-col gap-4 bg-slate-900/30 overflow-y-auto">
+        <div className="w-full lg:w-[420px] xl:w-1/3 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 sm:p-5 flex flex-col gap-4 bg-slate-900/30 lg:overflow-y-auto min-w-0">
           {/* Pathway Integration Bar */}
-          <div className="w-full space-y-3 pb-4 border-b border-slate-800">
+          <div className="w-full space-y-3 pb-4 border-b border-slate-800 min-w-0">
             <div>
               <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
                 Integration Pathway
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 xs:grid-cols-3 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedPathway('scraper');
                     setClientInput('https://chris-fullstack-portfolio-gic4p6r3q-kriz2.vercel.app');
                   }}
-                  className={`py-2 text-[10px] font-bold rounded-lg border transition-all ${
+                  className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
                     selectedPathway === 'scraper'
                       ? 'bg-cyan-950 text-cyan-300 border-cyan-700'
                       : 'bg-slate-900 text-slate-400 border-slate-800'
@@ -499,7 +531,7 @@ export default function Home() {
                     setSelectedPathway('github');
                     setClientInput('owner/repo-name');
                   }}
-                  className={`py-2 text-[10px] font-bold rounded-lg border transition-all ${
+                  className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
                     selectedPathway === 'github'
                       ? 'bg-cyan-950 text-cyan-300 border-cyan-700'
                       : 'bg-slate-900 text-slate-400 border-slate-800'
@@ -513,7 +545,7 @@ export default function Home() {
                     setSelectedPathway('cms');
                     setClientInput('https://api.shopify.com/v1/update');
                   }}
-                  className={`py-2 text-[10px] font-bold rounded-lg border transition-all ${
+                  className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
                     selectedPathway === 'cms'
                       ? 'bg-cyan-950 text-cyan-300 border-cyan-700'
                       : 'bg-slate-900 text-slate-400 border-slate-800'
@@ -525,7 +557,7 @@ export default function Home() {
             </div>
 
             {/* Client Input */}
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
                 {selectedPathway === 'github' ? 'GitHub Repo (owner/repo)' : 'Target Client Site / API Endpoint'}
               </label>
@@ -533,12 +565,12 @@ export default function Home() {
                 type="text"
                 value={clientInput}
                 onChange={(e) => setClientInput(e.target.value)}
-                className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono"
+                className="w-full min-w-0 px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono"
               />
             </div>
 
             {/* Visual Target Selector Input */}
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-semibold text-cyan-400 uppercase tracking-wider mb-1">
                 🎯 Visual Target Element (CSS Selector / Zone)
               </label>
@@ -547,7 +579,7 @@ export default function Home() {
                 value={targetSelector}
                 onChange={(e) => setTargetSelector(e.target.value)}
                 placeholder="e.g. header, #hero, .booking-form"
-                className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-cyan-200 focus:outline-none focus:border-cyan-500 font-mono"
+                className="w-full min-w-0 px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-cyan-200 focus:outline-none focus:border-cyan-500 font-mono"
               />
             </div>
 
@@ -562,15 +594,15 @@ export default function Home() {
           </div>
 
           {/* Prompt Section with Voice Dictation */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Generate or Edit Client App
               </label>
               <button
                 type="button"
                 onClick={startVoiceListening}
-                className="px-2 py-0.5 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800 text-[10px] font-bold rounded transition flex items-center gap-1"
+                className="px-2.5 py-1 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800 text-[11px] font-bold rounded transition flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 🎙️ Speak Prompt
               </button>
@@ -579,7 +611,7 @@ export default function Home() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="e.g. Redesign hero section with dark obsidian tones, glowing neon headers, and a glassmorphism project card..."
-              className="w-full h-28 bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-500 transition resize-none text-slate-200"
+              className="w-full min-w-0 h-28 bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-500 transition resize-none text-slate-200"
             />
           </div>
 
@@ -593,12 +625,12 @@ export default function Home() {
 
           {/* Interactive Client Feedback Control */}
           {generatedSite && (
-            <div className="mt-2 p-3 bg-slate-900/80 border border-slate-800 rounded-lg">
-              <div className="flex items-center justify-between mb-2">
+            <div className="mt-2 p-3 bg-slate-900/80 border border-slate-800 rounded-lg min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-semibold text-slate-300">📍 Client Feedback Mode</span>
                 <button
                   onClick={() => setFeedbackMode(!feedbackMode)}
-                  className={`px-2 py-0.5 text-xs rounded border ${
+                  className={`px-2 py-0.5 text-xs rounded border whitespace-nowrap ${
                     feedbackMode ? 'bg-amber-600 border-amber-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'
                   }`}
                 >
@@ -620,14 +652,14 @@ export default function Home() {
         </div>
 
         {/* Right Side: Live Interactive Preview Frame using PreviewSandbox */}
-        <div className="flex-1 bg-slate-950 p-4 flex flex-col relative" onClick={handleFrameClick}>
+        <div className="flex-1 min-w-0 min-h-[360px] bg-slate-950 p-3 sm:p-4 flex flex-col relative" onClick={handleFrameClick}>
           {generatedSite?.files?.['index.html'] ? (
-            <PreviewSandbox 
-              code={generatedSite.files['index.html']} 
+            <PreviewSandbox
+              code={generatedSite.files['index.html']}
               onElementSelect={handleElementSelect}
             />
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center border border-dashed border-slate-800 rounded-lg text-slate-500">
+            <div className="flex-1 flex flex-col items-center justify-center border border-dashed border-slate-800 rounded-lg text-slate-500 p-6 text-center">
               <span className="text-4xl mb-2">🫧</span>
               <p className="text-sm">Enter a prompt on the left or run a pathway to load live preview.</p>
             </div>
@@ -636,16 +668,16 @@ export default function Home() {
       </main>
 
       {/* Compact Legal & Subscription Disclosure Footer */}
-      <footer className="border-t border-slate-800 bg-slate-900/60 px-6 py-2.5 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+      <footer className="border-t border-slate-800 bg-slate-900/60 px-4 sm:px-6 py-2.5 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
         <span>Bubbles OS — 14-day free trial pilot (100 AI actions, no card required).</span>
-        <div className="flex items-center gap-4">
-          <Link href="/waitlist" className="hover:text-slate-200 transition">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/waitlist" className="hover:text-slate-200 transition whitespace-nowrap">
             Pilot Waitlist
           </Link>
-          <Link href="/terms" className="hover:text-slate-200 transition">
+          <Link href="/terms" className="hover:text-slate-200 transition whitespace-nowrap">
             Terms &amp; Subscription Policy
           </Link>
-          <Link href="/privacy" className="hover:text-slate-200 transition">
+          <Link href="/privacy" className="hover:text-slate-200 transition whitespace-nowrap">
             Privacy Policy
           </Link>
         </div>
@@ -654,8 +686,8 @@ export default function Home() {
       {/* Upwork Pitch Proposal Modal */}
       {showPitchModal && generatedSite?.pitchProposal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-6 flex flex-col gap-4">
-            <div className="flex justify-between items-center">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-5 sm:p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
+            <div className="flex justify-between items-center gap-2">
               <h3 className="font-bold text-emerald-400 text-base">💼 Client Upwork Proposal Pitch</h3>
               <button onClick={() => setShowPitchModal(false)} className="text-slate-400 hover:text-white">✕</button>
             </div>
