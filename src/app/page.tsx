@@ -5,6 +5,9 @@ import Link from 'next/link';
 import Bubble from '@/Components/Bubble';
 import PreviewSandbox from '@/Components/PreviewSandbox';
 
+const DEFAULT_LIVE_URL =
+  process.env.NEXT_PUBLIC_DEFAULT_TARGET_URL || '';
+
 // Speech Recognition TypeScript Global Extensions
 interface SpeechRecognitionEvent {
   results: {
@@ -43,7 +46,7 @@ export default function Home() {
   const [currentState, setCurrentState] = useState<'idle' | 'listening' | 'thinking' | 'speaking' | 'building'>('idle');
   const [activeTask, setActiveTask] = useState<string>('');
   const [selectedPathway, setSelectedPathway] = useState<'scraper' | 'github' | 'cms'>('scraper');
-  const [clientInput, setClientInput] = useState<string>('https://chris-fullstack-portfolio-gic4p6r3q-kriz2.vercel.app');
+  const [clientInput, setClientInput] = useState<string>(DEFAULT_LIVE_URL);
 
   // Element Inspector Target States
   const [targetSelector, setTargetSelector] = useState<string>('#hero');
@@ -515,7 +518,7 @@ export default function Home() {
                   type="button"
                   onClick={() => {
                     setSelectedPathway('scraper');
-                    setClientInput('https://chris-fullstack-portfolio-gic4p6r3q-kriz2.vercel.app');
+                    setClientInput(DEFAULT_LIVE_URL);
                   }}
                   className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
                     selectedPathway === 'scraper'
@@ -565,6 +568,7 @@ export default function Home() {
                 type="text"
                 value={clientInput}
                 onChange={(e) => setClientInput(e.target.value)}
+                placeholder={selectedPathway === 'github' ? 'owner/repo-name' : 'https://client-site.com'}
                 className="w-full min-w-0 px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono"
               />
             </div>
