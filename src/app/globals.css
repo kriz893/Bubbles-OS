@@ -19,6 +19,14 @@
   }
 }
 
+/* 1. Predictable fluid sizing everywhere */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. Lock viewport & prevent sideways stretching */
 html,
 body {
   width: 100%;
@@ -30,4 +38,60 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.95rem, 0.25vw + 0.9rem, 1.05rem);
+  line-height: 1.6;
+}
+
+/* 3. Fluid typography scale */
+h1 {
+  font-size: clamp(1.75rem, 4vw + 1rem, 3.25rem);
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: clamp(1.35rem, 2.5vw + 0.75rem, 2.25rem);
+  line-height: 1.2;
+}
+
+/* 4. Media never bursts out of its container */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 5. Form inputs & buttons stay fluid */
+input,
+button,
+textarea,
+select {
+  max-width: 100%;
+  font: inherit;
+}
+
+/* 6. Prevent long URLs or words from breaking mobile widths */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+/* 7. Reusable fluid layout helpers */
+.fluid-container {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+.fluid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1.5rem;
 }
